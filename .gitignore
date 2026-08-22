@@ -24,3 +24,5 @@ npm-debug.log*
 
 # misc
 *.tsbuildinfo
+apps/web/graphify-out
+apps/api/graphify-out
