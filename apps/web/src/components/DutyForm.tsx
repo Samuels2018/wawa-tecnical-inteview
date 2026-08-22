@@ -27,31 +27,29 @@ export function DutyForm({ routeId }: Props) {
   const unitList = units.data ?? [];
   const selectedUnit = unitList.find((u) => u.id === unitId);
 
-  const submit = async (event: React.FormEvent) => {
+  const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!selectedUnit) return;
-    try {
-      await createDuty.mutateAsync({
-        routeId,
-        unitId: selectedUnit.id,
-        startAt: fromLocalInputValue(startAt),
-        endAt: fromLocalInputValue(endAt),
-      });
-    } catch {
-      // error surfaces through the mutation below
-    }
+    createDuty.mutate({
+      routeId,
+      unitId: selectedUnit.id,
+      startAt: fromLocalInputValue(startAt),
+      endAt: fromLocalInputValue(endAt),
+    });
   };
 
-  const addUnit = async (event: React.FormEvent) => {
+  const addUnit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!newCode.trim()) return;
-    try {
-      const created = await createUnit.mutateAsync({ code: newCode.trim() });
-      setNewCode('');
-      if (created?.id) setUnitId(created.id);
-    } catch {
-      // duplicate code etc. — surfaced by the mutation
-    }
+    createUnit.mutate(
+      { code: newCode.trim() },
+      {
+        onSuccess: (created) => {
+          setNewCode('');
+          if (created?.id) setUnitId(created.id);
+        },
+      },
+    );
   };
 
   const dutyError = createDuty.error instanceof ApiError ? createDuty.error.message : null;

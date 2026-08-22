@@ -11,16 +11,13 @@ export function RoutesListPage() {
   const deleteRoute = useDeleteRoute();
   const [creating, setCreating] = useState(false);
 
-  const handleCreate = async (values: {
+  const handleCreate = (values: {
     name: string | null;
     points: Array<{ lat: number; lng: number; name?: string }>;
   }) => {
-    try {
-      await createRoute.mutateAsync(values);
-      setCreating(false);
-    } catch {
-      // error shown inside the modal
-    }
+    createRoute.mutate(values, {
+      onSuccess: () => setCreating(false),
+    });
   };
 
   return (
@@ -83,7 +80,7 @@ export function RoutesListPage() {
                       if (
                         window.confirm('Delete this route? Its points and duties are removed too.')
                       )
-                        void deleteRoute.mutateAsync(route.id).catch(() => undefined);
+                        deleteRoute.mutate(route.id);
                     }}
                   >
                     Delete

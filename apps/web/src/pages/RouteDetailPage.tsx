@@ -33,16 +33,16 @@ export function RouteDetailPage() {
     (p) => p.a.routeId === data.id && p.b.routeId === data.id,
   );
 
-  const handleEdit = async (values: {
+  const handleEdit = (values: {
     name: string | null;
     points: Array<{ lat: number; lng: number; name?: string }>;
   }) => {
-    try {
-      await updateRoute.mutateAsync({ id: data.id, body: values });
-      setEditing(false);
-    } catch {
-      // error shown inside the modal
-    }
+    updateRoute.mutate(
+      { id: data.id, body: values },
+      {
+        onSuccess: () => setEditing(false),
+      },
+    );
   };
 
   return (

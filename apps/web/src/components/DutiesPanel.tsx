@@ -17,12 +17,8 @@ export function DutiesPanel({ duties, conflicts }: Props) {
     conflictedIds.add(pair.b.id);
   }
 
-  const handleDelete = async (id: string) => {
-    try {
-      await removeDuty.mutateAsync(id);
-    } catch {
-      // surfaced via mutation error banner below
-    }
+  const handleDelete = (id: string) => {
+    removeDuty.mutate(id);
   };
 
   return (
