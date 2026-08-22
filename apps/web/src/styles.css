@@ -404,3 +404,33 @@ select:focus {
   color: var(--muted);
   text-align: right;
 }
+.geosearch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+  align-items: center;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px dashed var(--border);
+}
+.geo-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+.geo-results {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.geo-results button {
+  width: 100%;
+  text-align: left;
+  font-size: 0.85rem;
+  white-space: normal;
+}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { type GeoPlace, searchPlaces } from '../lib/geocode';
 import type { RoutePoint } from '../lib/types';
 
 export interface RouteFormValues {
@@ -43,6 +44,36 @@ export function RouteFormModal({
   );
 
   const clientError = useMemo(() => validate(rows), [rows]);
+
+  // Address search (Nominatim). Explicitly triggered — never per keystroke.
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [results, setResults] = useState<GeoPlace[] | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  const runSearch = async () => {
+    if (!query.trim() || searching) return;
+    setSearching(true);
+    setSearchError(null);
+    try {
+      const places = await searchPlaces(query);
+      setResults(places);
+      if (places.length === 0) setSearchError('No addresses matched that search');
+    } catch (err) {
+      setResults(null);
+      setSearchError(err instanceof Error ? err.message : 'Address search failed');
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  /** Appends the picked place as a new point row; existing rows stay untouched. */
+  const addPlace = (place: GeoPlace) => {
+    setRows((prev) => [...prev, { lat: String(place.lat), lng: String(place.lng), name: '' }]);
+    setResults(null);
+    setQuery('');
+    setSearchError(null);
+  };
 
   const updateRow = (index: number, patch: Partial<RouteFormValues['points'][number]>) => {
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -93,6 +124,44 @@ export function RouteFormModal({
               {clientError ?? `${rows.length} points`}
             </span>
           </legend>
+
+          <div className="geosearch">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void runSearch();
+                }
+              }}
+              placeholder="Find an address (OpenStreetMap)…"
+              aria-label="Find an address"
+            />
+            <button
+              type="button"
+              onClick={() => void runSearch()}
+              disabled={searching || !query.trim()}
+            >
+              {searching ? 'Searching…' : 'Search'}
+            </button>
+            {searchError && (
+              <p className="geo-error" role="alert">
+                {searchError}
+              </p>
+            )}
+            {results && results.length > 0 && (
+              <ul className="geo-results">
+                {results.map((place) => (
+                  <li key={`${place.lat},${place.lng}`}>
+                    <button type="button" onClick={() => addPlace(place)}>
+                      {place.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           {rows.map((row, i) => (
             // Rows have no stable identity (they are plain lat/lng/name tuples
