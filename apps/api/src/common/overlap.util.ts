@@ -79,8 +79,10 @@ export function isDbOverlapViolation(err: unknown): boolean {
   let meta = '';
   try {
     meta = JSON.stringify((err as { meta?: unknown }).meta ?? {});
-  } catch {
-    // Non-serializable metadata; fall back to message only.
+  } catch (serializationError) {
+    const reason =
+      serializationError instanceof Error ? serializationError.message : 'unknown error';
+    meta = `[meta_unserializable: ${reason}]`;
   }
   const message = (err as { message?: string }).message ?? '';
   const name = (err as { name?: string }).name ?? '';

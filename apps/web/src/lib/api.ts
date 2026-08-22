@@ -23,8 +23,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       const msg = (body as { message?: unknown }).message;
       if (typeof msg === 'string') message = msg;
       else if (Array.isArray(msg)) message = msg.join(' · ');
-    } catch {
-      // keep the default message
+    } catch (parseError) {
+      const reason = parseError instanceof Error ? parseError.message : 'unknown parse error';
+      message = `${message} [response_unparseable: ${reason}]`;
     }
     throw new ApiError(message, res.status);
   }
