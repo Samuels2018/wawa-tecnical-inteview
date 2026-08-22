@@ -82,6 +82,11 @@ npm run lint:fix    # autofixes
 npm audit           # árbol limpio: 0 vulnerabilidades conocidas al momento de entregar
 ```
 
+Los gates corren solos vía **Husky** (se activan con `npm install`):
+
+- **pre-commit** — `biome check --staged`: lint/format solo sobre los archivos del commit.
+- **pre-push** — lint completo + unit tests (api + web) + builds de ambos apps. El e2e queda fuera por necesitar la BD en Docker; si tocaste la API, corré `npm run db:up && npm run test:e2e` antes de pushear.
+
 ## API en dos minutos
 
 ```bash
