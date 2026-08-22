@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CreateRouteDto } from '../routes/dto/create-route.dto';
 import { UpdateRouteDto } from '../routes/dto/update-route.dto';
@@ -18,7 +19,12 @@ export class RoutesResolver {
   @Query(() => GqlRoute, { name: 'route', nullable: true })
   async route(@Args('id') id: string) {
     // GraphQL prefers null over transport-level errors for missing nodes.
-    return await this.routesService.findOne(id).catch(() => null);
+    try {
+      return await this.routesService.findOne(id);
+    } catch (err) {
+      if (err instanceof NotFoundException) return null;
+      throw err;
+    }
   }
 
   @Mutation(() => GqlRoute)

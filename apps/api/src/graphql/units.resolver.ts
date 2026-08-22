@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UnitsService } from '../units/units.service';
 import { GqlCreateUnitInput, GqlUpdateUnitInput } from './gql.inputs';
@@ -14,7 +15,12 @@ export class UnitsResolver {
 
   @Query(() => GqlUnit, { name: 'unit', nullable: true })
   async unit(@Args('id') id: string) {
-    return await this.unitsService.findOne(id).catch(() => null);
+    try {
+      return await this.unitsService.findOne(id);
+    } catch (err) {
+      if (err instanceof NotFoundException) return null;
+      throw err;
+    }
   }
 
   @Mutation(() => GqlUnit)
