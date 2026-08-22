@@ -2,6 +2,8 @@
 
 Sistema de planificación de transporte: **rutas** (listas ordenadas de puntos geográficos), **unidades** (vehículos) y **duties** (asignación ruta + unidad + ventana horaria), con una garantía fuerte: *una misma unidad no puede tener dos duties cuyas ventanas se solapen*.
 
+Además del CRUD, el editor de rutas integra **búsqueda de direcciones reales** (Nominatim/OpenStreetMap): escribís una dirección, elegís el resultado y el punto se agrega a la ruta con sus coordenadas — la integración de mapas va más allá de pintar puntos.
+
 ## Qué tiene de especial la regla de solapamiento
 
 No es solo una validación en el servicio. Está garantizada en **dos capas**:
@@ -19,7 +21,7 @@ Las ventanas son semiabiertas `[inicio, fin)`: un duty que termina 10:00 no conf
 | Backend | NestJS 11 + Prisma + PostgreSQL 16 |
 | API | REST (+ Swagger en `/docs`) y GraphQL (`/graphql`) sobre los mismos services |
 | Frontend | React 19 + Vite + TanStack Query + react-router-dom |
-| Mapa | Leaflet + react-leaflet (tiles OSM, sin API key) |
+| Mapa | Leaflet + react-leaflet (tiles OSM) + geocoding Nominatim (búsqueda de direcciones al armar rutas, sin API key) |
 | Calidad | Biome (lint+format), Jest (unit + e2e), `npm audit` |
 
 ## Cómo levantarlo

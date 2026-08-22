@@ -59,6 +59,7 @@ GraphQL era opcional; lo incluí como capa de consulta/mutación que **delega a 
 - **Leaflet + OSM**: cero API keys → quien evalúe hace `docker compose up` y el mapa funciona. Google/Mapbox quedaban condicionados a facturación/tokens.
 - **TanStack Query con invalidación cruzada**: tras cada mutation se invalidan rutas, unidades, conflicts y el detalle; el requisito "el CRUD debe reflejarse en estas vistas" queda resuelto por diseño, no por refrescos manuales.
 - Errores 409 del backend se muestran inline en el formulario de duties (con el mensaje que incluye la ventana conflictiva), y el banner global de conflictos usa el endpoint `/duties/conflicts`.
+- **Geocoding con Nominatim** (cubre el bullet opcional "integración con un servicio de mapas real más allá de pintar los puntos"): en el editor de rutas se busca una dirección y el punto se agrega con coordenadas resueltas. Elegí Nominatim por coherencia con el stack OSM ya adoptado (Leaflet + tiles OSM): cero API keys, mismo ecosistema, y su usage policy es trivial de respetar (búsqueda explícita con botón/Enter, nunca por tecla; el browser se identifica vía Origin/Referer). Detalle de robustez que salió del test unitario: `Number(null)` es `0`, así que el parser rechaza nulls antes de coercear — sin eso un campo faltante hubiese silenciado puntos en lat/lng (0,0).
 
 ## 6. Modelado: `endAt` explícito y puntos con `position`
 
