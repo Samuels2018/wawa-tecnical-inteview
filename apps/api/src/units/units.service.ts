@@ -9,8 +9,12 @@ export class UnitsService {
   constructor(private readonly prisma: PrismaService) {}
 
   create(dto: CreateUnitDto) {
-    // Duplicate `code` surfaces as P2002 → 409 via AllExceptionsFilter.
-    return this.prisma.unit.create({ data: dto });
+    // Idempotent by `code`: repeated POSTs update the label and return 201.
+    return this.prisma.unit.upsert({
+      where: { code: dto.code },
+      create: dto,
+      update: { label: dto.label ?? null },
+    });
   }
 
   findAll() {

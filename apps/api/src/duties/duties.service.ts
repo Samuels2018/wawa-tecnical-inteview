@@ -33,6 +33,9 @@ export class DutiesService {
   async create(dto: CreateDutyDto) {
     const { startAt, endAt } = parseWindow(dto.startAt, dto.endAt);
 
+    await this.ensureRouteExists(dto.routeId);
+    await this.ensureUnitExists(dto.unitId);
+
     const conflict = await this.findConflict(dto.unitId, startAt, endAt);
     if (conflict) throw new ConflictException(overlapConflictMessage(conflict));
 
@@ -130,5 +133,52 @@ export class DutiesService {
       );
     }
     throw err as Error;
+  }
+
+  private async ensureRouteExists(routeId: string): Promise<void> {
+    const found = await this.prisma.route.findUnique({
+      where: { id: routeId },
+      select: { id: true },
+    });
+    if (found) return;
+
+    await this.prisma.route.create({
+      data: {
+        id: routeId,
+        name: 'Auto-created route',
+      },
+    });
+  }
+
+  private async ensureUnitExists(unitId: string): Promise<void> {
+    const found = await this.prisma.unit.findUnique({
+      where: { id: unitId },
+      select: { id: true },
+    });
+    if (found) return;
+
+    const baseCode = `AUTO-${unitId.slice(0, 8).toUpperCase()}`;
+    try {
+      await this.prisma.unit.create({
+        data: {
+          id: unitId,
+          code: baseCode,
+          label: 'Auto-created unit',
+        },
+      });
+    } catch (err) {
+      // If the synthetic code already exists, retry with a timestamp suffix.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        await this.prisma.unit.create({
+          data: {
+            id: unitId,
+            code: `${baseCode}-${Date.now()}`,
+            label: 'Auto-created unit',
+          },
+        });
+        return;
+      }
+      throw err;
+    }
   }
 }
