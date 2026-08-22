@@ -85,7 +85,7 @@ Lo que NO hice y por qué: `npm audit fix --force` directo habría bajado `@nest
 - **Soft-deletes y auditoría de cambios**: fuera de alcance del MVP; agregan superficie sin valor para la consigna.
 - **GraphQL subscriptions / cache Redis**: innecesarios para el volumen y tiempo real del ejercicio.
 - **Auth JWT con roles**: el brief no la pide; la dejé documentada como primer ítem de "con más tiempo" porque en producción es lo primero que haría.
-- **Prisma seed script**: prefiero que los datos entren por la API real; un seed puede esconder bugs de validación.
+- **Prisma seed script**: lo uso para bootstrap de datos iniciales (demo/tests/manual QA), pero no como sustituto de validar reglas de negocio por la API real. Las validaciones y conflictos se cubren en services + e2e para no esconder bugs.
 
 ## 10. Con más tiempo
 
