@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+build/
+coverage/
+apps/web/dist/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# logs
+*.log
+npm-debug.log*
+
+# misc
+*.tsbuildinfo

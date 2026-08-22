@@ -1,0 +1,65 @@
+// Transport Planner — Prisma schema
+// PostgreSQL chosen deliberately: the duty-overlap rule is enforced at the DB level with a
+// GiST exclusion constraint (see migration 20260821000000_init), so integrity holds even when
+// concurrent requests race past application-level validation.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Route {
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  points    RoutePoint[]
+  duties    Duty[]
+
+  @@map("routes")
+}
+
+/// Ordered waypoint of a route. `position` is the explicit order in the list.
+model RoutePoint {
+  id       String  @id @default(cuid())
+  routeId  String  @db.Uuid
+  position Int
+  lat      Float
+  lng      Float
+  name     String?
+  route    Route   @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@index([routeId, position])
+  @@map("route_points")
+}
+
+/// A vehicle (unidad) that can be assigned duties.
+model Unit {
+  id        String @id @default(uuid()) @db.Uuid
+  code      String @unique
+  label     String?
+  createdAt DateTime @default(now())
+  duties    Duty[]
+
+  @@map("units")
+}
+
+/// Assignment of a route to a unit over an explicit time window [startAt, endAt).
+/// The half-open interval means a duty ending at 10:00 does NOT conflict with one starting at 10:00.
+model Duty {
+  id      String   @id @default(uuid()) @db.Uuid
+  routeId String   @db.Uuid
+  unitId  String   @db.Uuid
+  startAt DateTime @db.Timestamptz(3)
+  endAt   DateTime @db.Timestamptz(3)
+  route   Route    @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  unit    Unit     @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@index([unitId, startAt, endAt])
+  @@index([routeId])
+  @@map("duties")
+}

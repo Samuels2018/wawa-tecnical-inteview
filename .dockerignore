@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+build
+.git
+.github
+*.log
+.env
+.env.local
+apps/web/dist
+README.md
+DECISIONS.md
