@@ -23,6 +23,14 @@ describe('DutiesService (overlap integrity)', () => {
       update: jest.fn().mockResolvedValue({ id: 'updated' }),
       delete: jest.fn().mockResolvedValue({ id: 'deleted' }),
     },
+    route: {
+      findUnique: jest.fn().mockResolvedValue({ id: routeId }),
+      create: jest.fn().mockResolvedValue({ id: routeId }),
+    },
+    unit: {
+      findUnique: jest.fn().mockResolvedValue({ id: unitA }),
+      create: jest.fn().mockResolvedValue({ id: unitA }),
+    },
   });
 
   describe('create', () => {

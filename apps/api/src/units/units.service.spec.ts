@@ -8,7 +8,7 @@ describe('UnitsService', () => {
 
   const buildPrisma = () => ({
     unit: {
-      create: jest.fn().mockResolvedValue({ id: unitId, code: 'UN-101' }),
+      upsert: jest.fn().mockResolvedValue({ id: unitId, code: 'UN-101' }),
       findMany: jest.fn().mockResolvedValue([]),
       findUnique: jest.fn(),
       update: jest.fn().mockResolvedValue({ id: unitId }),
@@ -16,14 +16,16 @@ describe('UnitsService', () => {
     },
   });
 
-  it('creates a unit as-is (duplicate code is rejected by the DB and mapped to 409)', async () => {
+  it('creates a unit idempotently by code via upsert', async () => {
     const prisma = buildPrisma();
     const service = new UnitsService(prisma as unknown as PrismaService);
 
     const created = await service.create({ code: 'UN-101', label: 'Mercedes 915' });
 
-    expect(prisma.unit.create).toHaveBeenCalledWith({
-      data: { code: 'UN-101', label: 'Mercedes 915' },
+    expect(prisma.unit.upsert).toHaveBeenCalledWith({
+      where: { code: 'UN-101' },
+      create: { code: 'UN-101', label: 'Mercedes 915' },
+      update: { label: 'Mercedes 915' },
     });
     expect(created).toMatchObject({ id: unitId, code: 'UN-101' });
   });
