@@ -134,6 +134,19 @@ describe('isDbOverlapViolation', () => {
         Object.assign(new Error('failed query: insert into "duties" (23P01)'), { code: 'P2010' }),
       ),
     ).toBe(true);
+
+    // Real shape seen in production: PrismaClientUnknownRequestError has no
+    // stable .code — only the SQLSTATE inside the rendered invocation text.
+    expect(
+      isDbOverlapViolation(
+        Object.assign(new Error('Invalid prisma.duty.create() invocation'), {
+          name: 'PrismaClientUnknownRequestError',
+          message:
+            'Invalid `prisma.duty.create()` invocation\n\nconflicting key value violates ' +
+            'exclusion constraint "no_unit_overlap"',
+        }),
+      ),
+    ).toBe(true);
   });
 
   it('ignores unrelated prisma codes and plain errors', () => {

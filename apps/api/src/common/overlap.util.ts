@@ -69,12 +69,12 @@ export function parseWindow(startRaw: string, endRaw: string): { startAt: Date; 
 /**
  * Detects whether a Prisma error was caused by the `no_unit_overlap`
  * exclusion constraint (PostgreSQL SQLSTATE 23P01). Prisma surfaces it as
- * P2004/P2010 with the database detail in the message or metadata.
+ * P2004/P2010 or as PrismaClientUnknownRequestError depending on version and
+ * query kind; the only stable signal is the SQLSTATE/constraint name in the
+ * message or metadata, so we match on those.
  */
 export function isDbOverlapViolation(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
-  const code = (err as { code?: string }).code;
-  if (code !== 'P2004' && code !== 'P2010') return false;
 
   let meta = '';
   try {
@@ -83,7 +83,8 @@ export function isDbOverlapViolation(err: unknown): boolean {
     // Non-serializable metadata; fall back to message only.
   }
   const message = (err as { message?: string }).message ?? '';
-  return /23P01|no_unit_overlap/i.test(`${message} ${meta}`);
+  const name = (err as { name?: string }).name ?? '';
+  return /23P01|no_unit_overlap/i.test(`${name} ${message} ${meta}`);
 }
 
 export function overlapConflictMessage(conflict: DutyWindow): string {
