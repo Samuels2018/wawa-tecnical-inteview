@@ -11,7 +11,7 @@ const { execSync } = require('node:child_process');
 const path = require('node:path');
 
 const DEFAULT_TEST_URL =
-  'postgresql://postgres:postgres@localhost:5432/transport_test?schema=public';
+  'postgresql://postgres:postgres@localhost:5434/transport_test?schema=public';
 const TEST_URL = process.env.TEST_DATABASE_URL || DEFAULT_TEST_URL;
 
 async function ensureDatabase() {
