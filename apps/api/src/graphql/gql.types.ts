@@ -15,7 +15,9 @@ export class GqlPoint {
   @Field()
   lng!: number;
 
-  @Field({ nullable: true })
+  // Explicit scalar types everywhere a TS property is `| null`:
+  // TypeScript then emits design:type = Object, which GraphQL cannot map.
+  @Field(() => String, { nullable: true })
   name?: string | null;
 }
 
@@ -27,7 +29,7 @@ export class GqlUnit {
   @Field()
   code!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   label?: string | null;
 }
 
@@ -36,8 +38,15 @@ export class GqlUnitSummary {
   @Field()
   code!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   label?: string | null;
+}
+
+/** Embedded route info on duties (name only). */
+@ObjectType('RouteSummary')
+export class GqlRouteSummary {
+  @Field(() => String, { nullable: true })
+  name?: string | null;
 }
 
 @ObjectType('Duty')
@@ -58,10 +67,10 @@ export class GqlDuty {
   @Field()
   endAt!: Date;
 
-  @Field({ nullable: true })
-  route?: { name?: string | null } | null;
+  @Field(() => GqlRouteSummary, { nullable: true })
+  route?: GqlRouteSummary | null;
 
-  @Field({ nullable: true })
+  @Field(() => GqlUnitSummary, { nullable: true })
   unit?: GqlUnitSummary | null;
 }
 
@@ -76,7 +85,7 @@ export class GqlRoute {
   @Field(() => ID)
   id!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   name?: string | null;
 
   @Field(() => [GqlPoint], { nullable: true })

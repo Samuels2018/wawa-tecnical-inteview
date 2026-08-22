@@ -1,8 +1,8 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { setupSwagger } from './common/swagger';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -21,22 +21,7 @@ async function bootstrap(): Promise<void> {
     }),
   );
   app.useGlobalFilters(new AllExceptionsFilter());
-
-  const config = new DocumentBuilder()
-    .setTitle('Transport Planner API')
-    .setDescription(
-      'MVP for transport planning: routes (ordered geographic points), units and duty ' +
-        'assignment. A unit can never hold two duties with overlapping time windows — ' +
-        'enforced in the application layer AND by a PostgreSQL GiST exclusion constraint.',
-    )
-    .setVersion('0.1.0')
-    .addTag('routes')
-    .addTag('units')
-    .addTag('duties')
-    .addTag('health')
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document);
+  setupSwagger(app);
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

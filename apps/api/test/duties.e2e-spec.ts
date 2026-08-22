@@ -2,6 +2,7 @@ import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { setupSwagger } from '../src/common/swagger';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 /**
@@ -20,6 +21,7 @@ describe('Transport planner API (e2e)', () => {
     app.useGlobalPipes(
       new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
     );
+    setupSwagger(app);
     await app.init();
 
     prisma = app.get(PrismaService);
